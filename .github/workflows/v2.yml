@@ -2,14 +2,15 @@ name: Build Android Debug APK
 
 on:
   push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
-  workflow_dispatch: # 支持在网页端手动点击运行
+    branches: [ "**" ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./wx-auto-like  # 关键：直接指定你的代码子目录
 
     steps:
       - name: Checkout code
@@ -20,7 +21,6 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: 'gradle'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
@@ -29,7 +29,6 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          # 如果仓库里还没传 gradlew，则先用系统 gradle 初始化 wrapper
           if [ ! -f "./gradlew" ]; then
             gradle wrapper --gradle-version 8.5
           fi
@@ -40,4 +39,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: wx-auto-like-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: wx-auto-like/app/build/outputs/apk/debug/*.apk
